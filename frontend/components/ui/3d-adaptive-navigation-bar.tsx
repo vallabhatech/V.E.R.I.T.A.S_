@@ -64,15 +64,15 @@ export const PillBase: React.FC = () => {
             let maxEntry: IntersectionObserverEntry | null = null;
             let maxRatio = 0;
             
-            entries.forEach(entry => {
+            for (const entry of entries) {
                 // Skip features section in normal intersection observer
-                if (entry.target.id === 'features') return;
+                if (entry.target.id === 'features') continue;
                 
                 if (entry.isIntersecting && entry.intersectionRatio > maxRatio) {
                     maxRatio = entry.intersectionRatio;
                     maxEntry = entry;
                 }
-            });
+            }
             
             // Update active section to the one with highest visibility
             if (maxEntry && maxRatio > 0.05) {
