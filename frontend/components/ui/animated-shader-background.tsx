@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 const AnoAI = ({ className }: { className?: string }) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const [shouldRender, setShouldRender] = useState(true);
-    const rafIdRef = useRef<number>();
+    const rafIdRef = useRef<number | null>(null);
     const lastFrameTime = useRef(Date.now());
 
     useEffect(() => {
@@ -141,7 +141,7 @@ const AnoAI = ({ className }: { className?: string }) => {
         window.addEventListener('resize', handleResize);
 
         return () => {
-            if (rafIdRef.current) {
+            if (rafIdRef.current !== null) {
                 cancelAnimationFrame(rafIdRef.current);
             }
             window.removeEventListener('resize', handleResize);
