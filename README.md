@@ -201,3 +201,20 @@ This tool provides probabilistic assessments, not definitive proof. Results shou
 ## Contributing
 
 PRs welcome. Please test locally before submitting.
+
+## CI/CD
+
+GitHub Actions runs the frontend production build and TypeScript check, then validates
+the public image assets and fully decodes the demo videos on pull requests and pushes
+to `main`. Successful pushes to `main` are deployed to Vercel.
+
+To enable production deployment, set `frontend` as the Vercel project's root directory
+and add these GitHub Actions secrets (repository-wide or to the `production` environment):
+
+- `VERCEL_TOKEN`
+- `VERCEL_ORG_ID`
+- `VERCEL_PROJECT_ID`
+
+The media validation script can be run locally with Python and Pillow installed:
+`python frontend/scripts/validate_public_media.py`. Install FFmpeg to also fully decode
+the videos; `--skip-video-decode` checks image integrity and MP4 signatures only.

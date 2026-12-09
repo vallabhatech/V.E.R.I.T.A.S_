@@ -23,7 +23,7 @@ export default function HeroSection() {
           loop
           playsInline
           preload="metadata"
-          poster="/video-poster.jpg"
+          poster="/demos/landing_page.png"
         >
           <source src="/Unsettling_Glitched_Face_Video_Generation.mp4" type="video/mp4" />
         </video>
