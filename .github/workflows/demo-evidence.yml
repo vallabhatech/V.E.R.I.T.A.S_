@@ -1,0 +1,48 @@
+name: Demo evidence
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_inference:
+        description: Analyze public media using the configured backend
+        type: boolean
+        default: false
+      mode:
+        description: Video analysis mode
+        type: choice
+        options: [quick, deep]
+        default: quick
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Export media records
+        if: github.event_name != 'workflow_dispatch' || !inputs.run_inference
+        run: python scripts/export_demo_results.py
+      - name: Export live inference results
+        if: github.event_name == 'workflow_dispatch' && inputs.run_inference
+        env:
+          API_URL: ${{ vars.VERITAS_API_URL }}
+          BACKEND_REVISION: ${{ vars.VERITAS_BACKEND_REVISION }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          test -n "$API_URL" || { echo 'Set VERITAS_API_URL to a running backend'; exit 1; }
+          test -n "$BACKEND_REVISION" || { echo 'Set VERITAS_BACKEND_REVISION to its deployed commit'; exit 1; }
+          python scripts/export_demo_results.py --api-url "$API_URL" --backend-revision "$BACKEND_REVISION" --mode "$MODE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: demo-evidence-${{ github.sha }}
+          path: artifacts/demo-results/
+          if-no-files-found: error
+          retention-days: 14
